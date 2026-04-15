@@ -5,58 +5,78 @@ import Loading from './components/ui/Loading'
 // Layouts
 import AppLayout from './components/layout/AppLayout'
 
-// Pages
+// Auth
 import Login from './pages/auth/Login'
+
+// Dashboard
 import Dashboard from './pages/dashboard/Dashboard'
+
+// Master Data
+import Suppliers from './pages/suppliers/Suppliers'
+import SKUs from './pages/skus/SKUs'
+import Customers from './pages/customers/Customers'
+
+// Costing / Supply Chain
+import CostingList from './pages/costing/CostingList'
+import CostingDetail from './pages/costing/CostingDetail'
 import ImportCosting from './pages/costing/ImportCosting'
 
-// Placeholder pages (to be created)
-import { Package, Building2, Users, Warehouse, BarChart3, Settings } from 'lucide-react'
+// Inventory
+import Inventory from './pages/inventory/Inventory'
 
-/**
- * Main App Component with Routing
- */
+// Sales
+import SalesList from './pages/sales/SalesList'
+import NewSale from './pages/sales/NewSale'
+import SaleDetail from './pages/sales/SaleDetail'
+
+// Reports
+import PLReport from './pages/reports/PLReport'
+import ARReport from './pages/reports/ARReport'
+
+// Placeholder for Godowns (pre-seeded, view-only)
+import { Warehouse, Settings, Users } from 'lucide-react'
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Routes */}
+        {/* Public */}
         <Route path="/login" element={<Login />} />
-        
-        {/* Protected Routes */}
+
+        {/* Protected */}
         <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<Dashboard />} />
-          
+
           {/* Master Data */}
-          <Route path="suppliers" element={<PlaceholderPage title="Suppliers" icon={Users} />} />
-          <Route path="skus" element={<PlaceholderPage title="SKUs" icon={Package} />} />
-          <Route path="godowns" element={<PlaceholderPage title="Godowns" icon={Warehouse} />} />
-          <Route path="customers" element={<PlaceholderPage title="Customers" icon={Users} />} />
-          
-          {/* Costing */}
+          <Route path="suppliers" element={<Suppliers />} />
+          <Route path="skus" element={<SKUs />} />
+          <Route path="godowns" element={<PlaceholderPage title="Godowns" icon={Warehouse} note="Pre-seeded. Contact admin to add godowns." />} />
+          <Route path="customers" element={<Customers />} />
+
+          {/* Costing / Supply Chain */}
+          <Route path="costing" element={<CostingList />} />
           <Route path="costing/new" element={<ImportCosting />} />
-          <Route path="costing" element={<PlaceholderPage title="Shipments" icon={Package} />} />
-          <Route path="costing/:id" element={<PlaceholderPage title="Shipment Detail" icon={Package} />} />
-          
+          <Route path="costing/:id" element={<CostingDetail />} />
+
           {/* Inventory */}
-          <Route path="inventory" element={<PlaceholderPage title="Inventory" icon={Warehouse} />} />
-          
+          <Route path="inventory" element={<Inventory />} />
+
           {/* Sales */}
-          <Route path="sales/new" element={<PlaceholderPage title="New Sale" icon={Package} />} />
-          <Route path="sales" element={<PlaceholderPage title="Sales" icon={Package} />} />
-          <Route path="sales/:id" element={<PlaceholderPage title="Sale Detail" icon={Package} />} />
-          
+          <Route path="sales" element={<SalesList />} />
+          <Route path="sales/new" element={<NewSale />} />
+          <Route path="sales/:id" element={<SaleDetail />} />
+
           {/* Reports */}
-          <Route path="reports" element={<PlaceholderPage title="Reports" icon={BarChart3} />} />
-          <Route path="reports/pl" element={<PlaceholderPage title="Profit & Loss" icon={BarChart3} />} />
-          <Route path="reports/ar" element={<PlaceholderPage title="AR Aging" icon={BarChart3} />} />
-          
+          <Route path="reports" element={<Navigate to="/reports/pl" replace />} />
+          <Route path="reports/pl" element={<PLReport />} />
+          <Route path="reports/ar" element={<ARReport />} />
+
           {/* Settings */}
           <Route path="settings" element={<PlaceholderPage title="Settings" icon={Settings} />} />
           <Route path="settings/users" element={<PlaceholderPage title="User Management" icon={Users} />} />
           <Route path="settings/rates" element={<PlaceholderPage title="Exchange Rates" icon={Settings} />} />
         </Route>
-        
+
         {/* 404 */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -64,42 +84,30 @@ export default function App() {
   )
 }
 
-/**
- * Protected Route Wrapper
- */
 function ProtectedRoute({ children }) {
   const { isAuthenticated, isLoading } = useAuthStore()
-  
+
   if (isLoading) {
     return <Loading fullScreen text="Checking authentication..." />
   }
-  
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />
   }
-  
+
   return children
 }
 
-/**
- * Placeholder Page Component
- * Used for routes that haven't been fully built yet
- */
-function PlaceholderPage({ title, icon: Icon }) {
+function PlaceholderPage({ title, icon: Icon, note }) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
+    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
       <div className="w-16 h-16 rounded-full bg-ios-gray-2 dark:bg-gray-800 flex items-center justify-center mb-4">
         <Icon className="w-8 h-8 text-gray-400" />
       </div>
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-        {title}
-      </h1>
-      <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-md">
-        This page is under construction. The functionality will be available soon.
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{title}</h1>
+      <p className="text-gray-500 dark:text-gray-400 mb-4 max-w-sm">
+        {note || 'This section is coming soon.'}
       </p>
-      <div className="px-4 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-ios-lg text-sm text-blue-700 dark:text-blue-300">
-        Core foundation is complete. UI pages are being built systematically.
-      </div>
     </div>
   )
 }

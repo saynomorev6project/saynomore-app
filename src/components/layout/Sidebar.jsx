@@ -35,7 +35,14 @@ export default function Sidebar() {
     { name: 'Import Costing', href: '/costing', icon: Ship },
     { name: 'Inventory', href: '/inventory', icon: Package },
     { name: 'Sales', href: '/sales', icon: ShoppingCart },
-    { name: 'Reports', href: '/reports', icon: BarChart3 },
+    {
+      name: 'Reports',
+      icon: BarChart3,
+      children: [
+        { name: 'Profit & Loss', href: '/reports/pl', icon: BarChart3 },
+        { name: 'AR Aging', href: '/reports/ar', icon: BarChart3 },
+      ]
+    },
     { name: 'Settings', href: '/settings', icon: Settings },
   ]
   
